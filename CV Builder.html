@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Builder • نوري</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', system-ui, sans-serif; }
+    .arabic { font-family: 'Noto Sans Arabic', 'Poppins', sans-serif; }
+    #preview { box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25); }
+    .profile-img { width: 140px; height: 140px; object-fit: cover; border: 4px solid #4f46e5; }
+    @media print {
+      body * { visibility: hidden; }
+      #preview, #preview * { visibility: visible; }
+      #preview { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200 min-h-screen">
+
+  <!-- Navbar -->
+  <nav class="border-b border-zinc-800 bg-zinc-900">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-2xl">CV</div>
+        <h1 class="text-2xl font-semibold tracking-tight">CV Builder</h1>
+      </div>
+      <div class="flex gap-2 bg-zinc-800 rounded-3xl p-1">
+        <button onclick="switchLang('en')" id="btn-en" class="lang-btn px-6 py-2 rounded-3xl font-medium transition">EN</button>
+        <button onclick="switchLang('fr')" id="btn-fr" class="lang-btn px-6 py-2 rounded-3xl font-medium transition">FR</button>
+        <button onclick="switchLang('ar')" id="btn-ar" class="lang-btn px-6 py-2 rounded-3xl font-medium transition">AR</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto flex gap-8 p-8">
+    <!-- نموذج الإدخال -->
+    <div class="w-5/12 bg-zinc-900 rounded-3xl p-8 overflow-auto max-h-[calc(100vh-5rem)] space-y-10">
+
+      <div>
+        <h2 id="form-title" class="text-3xl font-semibold mb-8">Personal Information</h2>
+
+        <div class="mb-8">
+          <label id="label-photo" class="block text-sm font-medium mb-2">Profile Photo (optional)</label>
+          <input type="file" id="input-photo" accept="image/*" class="block w-full text-sm text-zinc-400 file:mr-4 file:py-3 file:px-5 file:rounded-2xl file:border-0 file:text-sm file:font-medium file:bg-indigo-600 file:text-white hover:file:bg-indigo-500" onchange="handlePhoto(this)">
+        </div>
+
+        <div class="space-y-6">
+          <div><label id="label-name" class="block text-sm font-medium mb-1">Full Name</label><input id="input-name" type="text" oninput="updateData('name', this.value)" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 focus:outline-none focus:border-indigo-500"></div>
+          <div><label id="label-title" class="block text-sm font-medium mb-1">Professional Title</label><input id="input-title" type="text" oninput="updateData('title', this.value)" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 focus:outline-none focus:border-indigo-500"></div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label id="label-email" class="block text-sm font-medium mb-1">Email</label><input id="input-email" type="email" oninput="updateData('email', this.value)" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 focus:outline-none focus:border-indigo-500"></div>
+            <div><label id="label-phone" class="block text-sm font-medium mb-1">Phone</label><input id="input-phone" type="tel" oninput="updateData('phone', this.value)" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 focus:outline-none focus:border-indigo-500"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label id="label-location" class="block text-sm font-medium mb-1">Location</label><input id="input-location" type="text" oninput="updateData('location', this.value)" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 focus:outline-none focus:border-indigo-500"></div>
+            <div><label id="label-linkedin" class="block text-sm font-medium mb-1">LinkedIn / GitHub</label><input id="input-linkedin" type="text" placeholder="https://..." oninput="updateData('linkedin', this.value)" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 focus:outline-none focus:border-indigo-500"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label id="label-summary" class="block text-sm font-medium mb-2">Professional Summary</label>
+        <textarea id="input-summary" rows="4" oninput="updateData('summary', this.value)" class="w-full bg-zinc-800 border border-zinc-700 rounded-3xl px-5 py-4 focus:outline-none focus:border-indigo-500"></textarea>
+      </div>
+
+      <div>
+        <label id="label-skills" class="block text-sm font-medium mb-2">Skills (comma separated)</label>
+        <div class="flex gap-2">
+          <input id="skill-input" type="text" placeholder="React, Python, Leadership..." class="flex-1 bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 focus:outline-none focus:border-indigo-500">
+          <button onclick="addSkill()" class="bg-indigo-600 hover:bg-indigo-500 px-6 rounded-2xl font-medium">Add</button>
+        </div>
+        <div id="skills-tags" class="flex flex-wrap gap-2 mt-4"></div>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-4">
+          <label id="label-languages" class="text-sm font-medium">Languages</label>
+          <button onclick="addLanguage()" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">
+            + <span id="add-lang-text">Add</span>
+          </button>
+        </div>
+        <div id="languages-container" class="space-y-6"></div>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-4">
+          <label id="label-education" class="text-sm font-medium">Education</label>
+          <button onclick="addEducation()" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">+ Add</button>
+        </div>
+        <div id="education-container" class="space-y-6"></div>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-4">
+          <label id="label-certifications" class="text-sm font-medium">Certifications</label>
+          <button onclick="addCertification()" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">+ Add</button>
+        </div>
+        <div id="certifications-container" class="space-y-6"></div>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-4">
+          <label id="label-experience" class="text-sm font-medium">Work Experience</label>
+          <button onclick="addExperience()" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">+ Add</button>
+        </div>
+        <div id="experiences-container" class="space-y-6"></div>
+      </div>
+
+    </div>
+
+    <!-- المعاينة -->
+    <div class="w-7/12">
+      <div class="bg-white rounded-3xl p-10 text-zinc-900 min-h-[calc(100vh-5rem)]" id="preview"></div>
+      <div class="text-center mt-4">
+        <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-2xl font-medium flex items-center gap-2 mx-auto">
+          🖨️ Print / Save as PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentLang = 'en';
+
+    const cvData = {
+      name: "",
+      title: "",
+      email: "",
+      phone: "",
+      location: "",
+      linkedin: "",
+      photo: "",
+      summary: "",
+      skills: [],
+      languages: [],
+      education: [],
+      certifications: [],
+      experiences: []
+    };
+
+    const translations = {
+      en: {
+        formTitle: "Personal Information",
+        photo: "Profile Photo (optional)",
+        name: "Full Name", title: "Professional Title", email: "Email", phone: "Phone",
+        location: "Location", linkedin: "LinkedIn / GitHub", summary: "Professional Summary",
+        skills: "Skills", languages: "Languages", education: "Education",
+        certifications: "Certifications", experience: "Work Experience",
+        form: {
+          add: "Add",
+          remove: "Remove",
+          degree: "Degree / Field",
+          institution: "Institution",
+          startYear: "Start Year",
+          endYear: "End Year",
+          descriptionOptional: "Description (optional)",
+          company: "Company",
+          position: "Position",
+          start: "Start",
+          end: "End",
+          language: "Language",
+          proficiency: "Proficiency",
+          native: "Native",
+          fluent: "Fluent",
+          advanced: "Advanced",
+          intermediate: "Intermediate",
+          basic: "Basic",
+          certificationName: "Certification Name",
+          issuingOrg: "Issuing Organization",
+          issueDate: "Issue Date (YYYY-MM or YYYY)",
+          expiryDate: "Expiry Date (optional)",
+          credentialId: "Credential ID / URL (optional)"
+        },
+        cv: {
+          summary: "Professional Summary",
+          skills: "Skills",
+          languages: "Languages",
+          education: "Education",
+          certifications: "Certifications",
+          experience: "Work Experience"
+        }
+      },
+      fr: {
+        formTitle: "Informations personnelles",
+        photo: "Photo de profil (facultatif)",
+        name: "Nom complet", title: "Titre professionnel", email: "Courriel", phone: "Téléphone",
+        location: "Localisation", linkedin: "LinkedIn / GitHub", summary: "Résumé professionnel",
+        skills: "Compétences", languages: "Langues", education: "Formation",
+        certifications: "Certifications", experience: "Expérience professionnelle",
+        form: {
+          add: "Ajouter",
+          remove: "Supprimer",
+          degree: "Diplôme / Domaine d'études",
+          institution: "Établissement",
+          startYear: "Année de début",
+          endYear: "Année de fin",
+          descriptionOptional: "Description (facultatif)",
+          company: "Entreprise",
+          position: "Poste / Fonction",
+          start: "Début",
+          end: "Fin",
+          language: "Langue",
+          proficiency: "Niveau de maîtrise",
+          native: "Langue maternelle",
+          fluent: "Courant",
+          advanced: "Avancé",
+          intermediate: "Intermédiaire",
+          basic: "Élémentaire",
+          certificationName: "Nom de la certification",
+          issuingOrg: "Organisme certificateur",
+          issueDate: "Date d'obtention (AAAA-MM ou AAAA)",
+          expiryDate: "Date d'expiration (facultatif)",
+          credentialId: "ID / Lien de la certification (facultatif)"
+        },
+        cv: {
+          summary: "Résumé professionnel",
+          skills: "Compétences",
+          languages: "Langues",
+          education: "Formation",
+          certifications: "Certifications",
+          experience: "Expérience professionnelle"
+        }
+      },
+      ar: {
+        formTitle: "المعلومات الشخصية",
+        photo: "الصورة الشخصية (اختياري)",
+        name: "الاسم الكامل", title: "المسمى الوظيفي", email: "البريد الإلكتروني", phone: "الهاتف",
+        location: "الموقع", linkedin: "لينكدإن / جيت هب", summary: "الملخص المهني",
+        skills: "المهارات", languages: "اللغات", education: "التعليم",
+        certifications: "الشهادات المهنية", experience: "الخبرات المهنية",
+        form: {
+          add: "إضافة",
+          remove: "إزالة",
+          degree: "التخصص / المجال",
+          institution: "المؤسسة / الجامعة",
+          startYear: "سنة البداية",
+          endYear: "سنة النهاية",
+          descriptionOptional: "الوصف (اختياري)",
+          company: "الشركة",
+          position: "المنصب",
+          start: "البداية",
+          end: "النهاية",
+          language: "اللغة",
+          proficiency: "مستوى الإتقان",
+          native: "اللغة الأم",
+          fluent: "طلاقة",
+          advanced: "متقدم",
+          intermediate: "متوسط",
+          basic: "أساسي",
+          certificationName: "اسم الشهادة",
+          issuingOrg: "الجهة المانحة",
+          issueDate: "تاريخ الإصدار (سنة-شهر أو سنة)",
+          expiryDate: "تاريخ الانتهاء (اختياري)",
+          credentialId: "رقم الاعتماد / الرابط (اختياري)"
+        },
+        cv: {
+          summary: "الملخص المهني",
+          skills: "المهارات",
+          languages: "اللغات",
+          education: "التعليم",
+          certifications: "الشهادات المهنية",
+          experience: "الخبرات المهنية"
+        }
+      }
+    };
+
+    function switchLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === 'ar' ? 'ar' : lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('bg-indigo-600', 'text-white'));
+      document.getElementById(`btn-${lang}`).classList.add('bg-indigo-600', 'text-white');
+
+      const tr = translations[lang];
+      const f = tr.form;
+
+      // تحديث النصوص الثابتة
+      document.getElementById('form-title').textContent = tr.formTitle;
+      document.getElementById('label-photo').textContent = tr.photo;
+      document.getElementById('label-name').textContent = tr.name;
+      document.getElementById('label-title').textContent = tr.title;
+      document.getElementById('label-email').textContent = tr.email;
+      document.getElementById('label-phone').textContent = tr.phone;
+      document.getElementById('label-location').textContent = tr.location;
+      document.getElementById('label-linkedin').textContent = tr.linkedin;
+      document.getElementById('label-summary').textContent = tr.summary;
+      document.getElementById('label-skills').textContent = tr.skills;
+      document.getElementById('label-languages').textContent = tr.languages;
+      document.getElementById('label-education').textContent = tr.education;
+      document.getElementById('label-certifications').textContent = tr.certifications;
+      document.getElementById('label-experience').textContent = tr.experience;
+      document.getElementById('add-lang-text').textContent = f.add;
+
+      // إعادة رسم الأقسام الديناميكية لتحديث الترجمة
+      renderSkills();
+      renderLanguages();
+      renderEducation();
+      renderCertifications();
+      renderExperiences();
+      renderPreview();
+    }
+
+    function updateData(field, value) {
+      cvData[field] = value;
+      renderPreview();
+    }
+
+    function handlePhoto(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => { cvData.photo = e.target.result; renderPreview(); };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    // ─── Skills ───────────────────────────────────────
+    function addSkill() {
+      const val = document.getElementById('skill-input').value.trim();
+      if (!val) return;
+      cvData.skills = [...new Set([...cvData.skills, ...val.split(',').map(s => s.trim()).filter(Boolean)])];
+      document.getElementById('skill-input').value = '';
+      renderSkills();
+      renderPreview();
+    }
+
+    function removeSkill(index) {
+      cvData.skills.splice(index, 1);
+      renderSkills();
+      renderPreview();
+    }
+
+    function renderSkills() {
+      document.getElementById('skills-tags').innerHTML = cvData.skills.map((s, i) => `
+        <span class="bg-zinc-800 text-zinc-300 px-4 py-2 rounded-2xl text-sm flex items-center gap-2">
+          ${s}
+          <button onclick="removeSkill(${i})" class="text-red-400 hover:text-red-300">×</button>
+        </span>
+      `).join('');
+    }
+
+    // ─── Languages ────────────────────────────────────
+    function addLanguage() {
+      cvData.languages.push({ id: Date.now(), name: "", level: "Intermediate" });
+      renderLanguages();
+      renderPreview();
+    }
+
+    function removeLanguage(id) {
+      cvData.languages = cvData.languages.filter(l => l.id !== id);
+      renderLanguages();
+      renderPreview();
+    }
+
+    function updateLanguage(id, field, value) {
+      const lang = cvData.languages.find(l => l.id === id);
+      if (lang) lang[field] = value;
+      renderPreview();
+    }
+
+    function renderLanguages() {
+      const f = translations[currentLang].form;
+      document.getElementById('languages-container').innerHTML = cvData.languages.map(lang => `
+        <div class="bg-zinc-800 rounded-3xl p-6 border border-zinc-700">
+          <div class="flex justify-end mb-4">
+            <button onclick="removeLanguage(${lang.id})" class="text-red-400 hover:text-red-300 text-sm">× ${f.remove}</button>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs text-zinc-400">${f.language}</label>
+              <input type="text" value="${lang.name}" oninput="updateLanguage(${lang.id}, 'name', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm">
+            </div>
+            <div>
+              <label class="text-xs text-zinc-400">${f.proficiency}</label>
+              <select onchange="updateLanguage(${lang.id}, 'level', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm">
+                <option value="Native" ${lang.level === "Native" ? "selected" : ""}>${f.native}</option>
+                <option value="Fluent" ${lang.level === "Fluent" ? "selected" : ""}>${f.fluent}</option>
+                <option value="Advanced" ${lang.level === "Advanced" ? "selected" : ""}>${f.advanced}</option>
+                <option value="Intermediate" ${lang.level === "Intermediate" ? "selected" : ""}>${f.intermediate}</option>
+                <option value="Basic" ${lang.level === "Basic" ? "selected" : ""}>${f.basic}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ─── Education ────────────────────────────────────
+    function addEducation() {
+      cvData.education.push({ id: Date.now(), degree: "", institution: "", start: "", end: "", desc: "" });
+      renderEducation();
+      renderPreview();
+    }
+
+    function removeEducation(id) {
+      cvData.education = cvData.education.filter(e => e.id !== id);
+      renderEducation();
+      renderPreview();
+    }
+
+    function updateEducation(id, field, value) {
+      const ed = cvData.education.find(e => e.id === id);
+      if (ed) ed[field] = value;
+      renderPreview();
+    }
+
+    function renderEducation() {
+      const f = translations[currentLang].form;
+      document.getElementById('education-container').innerHTML = cvData.education.map(ed => `
+        <div class="bg-zinc-800 rounded-3xl p-6 border border-zinc-700">
+          <div class="flex justify-end mb-4">
+            <button onclick="removeEducation(${ed.id})" class="text-red-400 hover:text-red-300 text-sm">× ${f.remove}</button>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="text-xs text-zinc-400">${f.institution}</label><input type="text" value="${ed.institution}" oninput="updateEducation(${ed.id}, 'institution', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+            <div><label class="text-xs text-zinc-400">${f.degree}</label><input type="text" value="${ed.degree}" oninput="updateEducation(${ed.id}, 'degree', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+            <div><label class="text-xs text-zinc-400">${f.startYear}</label><input type="text" value="${ed.start}" oninput="updateEducation(${ed.id}, 'start', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+            <div><label class="text-xs text-zinc-400">${f.endYear}</label><input type="text" value="${ed.end}" oninput="updateEducation(${ed.id}, 'end', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+          </div>
+          <div class="mt-4"><label class="text-xs text-zinc-400">${f.descriptionOptional}</label><textarea oninput="updateEducation(${ed.id}, 'desc', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-3xl px-4 py-3 text-sm h-20">${ed.desc}</textarea></div>
+        </div>
+      `).join('');
+    }
+
+    // ─── Certifications ───────────────────────────────
+    function addCertification() {
+      cvData.certifications.push({ id: Date.now(), name: "", issuer: "", issueDate: "", expiryDate: "", credentialId: "" });
+      renderCertifications();
+      renderPreview();
+    }
+
+    function removeCertification(id) {
+      cvData.certifications = cvData.certifications.filter(c => c.id !== id);
+      renderCertifications();
+      renderPreview();
+    }
+
+    function updateCertification(id, field, value) {
+      const cert = cvData.certifications.find(c => c.id === id);
+      if (cert) cert[field] = value;
+      renderPreview();
+    }
+
+    function renderCertifications() {
+      const f = translations[currentLang].form;
+      document.getElementById('certifications-container').innerHTML = cvData.certifications.map(cert => `
+        <div class="bg-zinc-800 rounded-3xl p-6 border border-zinc-700">
+          <div class="flex justify-end mb-4">
+            <button onclick="removeCertification(${cert.id})" class="text-red-400 hover:text-red-300 text-sm">× ${f.remove}</button>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="text-xs text-zinc-400">${f.certificationName}</label><input type="text" value="${cert.name}" oninput="updateCertification(${cert.id}, 'name', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+            <div><label class="text-xs text-zinc-400">${f.issuingOrg}</label><input type="text" value="${cert.issuer}" oninput="updateCertification(${cert.id}, 'issuer', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+            <div><label class="text-xs text-zinc-400">${f.issueDate}</label><input type="text" value="${cert.issueDate}" oninput="updateCertification(${cert.id}, 'issueDate', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+            <div><label class="text-xs text-zinc-400">${f.expiryDate}</label><input type="text" value="${cert.expiryDate}" oninput="updateCertification(${cert.id}, 'expiryDate', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+          </div>
+          <div class="mt-4"><label class="text-xs text-zinc-400">${f.credentialId}</label><input type="text" value="${cert.credentialId}" oninput="updateCertification(${cert.id}, 'credentialId', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+        </div>
+      `).join('');
+    }
+
+    // ─── Experience ───────────────────────────────────
+    function addExperience() {
+      cvData.experiences.push({ id: Date.now(), position: "", company: "", start: "", end: "", desc: "" });
+      renderExperiences();
+      renderPreview();
+    }
+
+    function removeExperience(id) {
+      cvData.experiences = cvData.experiences.filter(e => e.id !== id);
+      renderExperiences();
+      renderPreview();
+    }
+
+    function updateExperience(id, field, value) {
+      const exp = cvData.experiences.find(e => e.id === id);
+      if (exp) exp[field] = value;
+      renderPreview();
+    }
+
+    function renderExperiences() {
+      const f = translations[currentLang].form;
+      document.getElementById('experiences-container').innerHTML = cvData.experiences.map(exp => `
+        <div class="bg-zinc-800 rounded-3xl p-6 border border-zinc-700">
+          <div class="flex justify-end mb-4">
+            <button onclick="removeExperience(${exp.id})" class="text-red-400 hover:text-red-300 text-sm">× ${f.remove}</button>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="text-xs text-zinc-400">${f.company}</label><input type="text" value="${exp.company}" oninput="updateExperience(${exp.id}, 'company', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+            <div><label class="text-xs text-zinc-400">${f.position}</label><input type="text" value="${exp.position}" oninput="updateExperience(${exp.id}, 'position', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+            <div><label class="text-xs text-zinc-400">${f.start}</label><input type="text" value="${exp.start}" oninput="updateExperience(${exp.id}, 'start', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+            <div><label class="text-xs text-zinc-400">${f.end}</label><input type="text" value="${exp.end}" oninput="updateExperience(${exp.id}, 'end', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-2xl px-4 py-3 text-sm"></div>
+          </div>
+          <div class="mt-4"><label class="text-xs text-zinc-400">Description</label><textarea oninput="updateExperience(${exp.id}, 'desc', this.value)" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-3xl px-4 py-3 text-sm h-24">${exp.desc}</textarea></div>
+        </div>
+      `).join('');
+    }
+
+    // ─── Preview Render ───────────────────────────────
+    function renderPreview() {
+      const t = translations[currentLang].cv;
+      const isRtl = currentLang === 'ar';
+      const preview = document.getElementById('preview');
+
+      const photoHTML = cvData.photo 
+        ? `<img src="${cvData.photo}" class="profile-img rounded-full ${isRtl ? 'mr-auto' : 'ml-auto'}">`
+        : `<div class="w-36 h-36 bg-zinc-200 rounded-full ${isRtl ? 'mr-auto' : 'ml-auto'} flex items-center justify-center text-zinc-500 text-sm">${currentLang === 'ar' ? 'صورة' : 'Photo'}</div>`;
+
+      const skillsHTML = cvData.skills.map(s => `<span class="bg-indigo-100 text-indigo-700 px-5 py-2 rounded-3xl text-sm font-medium">${s}</span>`).join('');
+
+      const langHTML = cvData.languages.map(l => `
+        <div class="flex justify-between py-1 border-b border-zinc-200 last:border-0">
+          <span class="font-medium">${l.name}</span>
+          <span class="text-zinc-600">${l.level}</span>
+        </div>
+      `).join('');
+
+      const eduHTML = cvData.education.map(e => `
+        <div class="mb-8">
+          <div class="flex justify-between items-baseline">
+            <div>
+              <p class="font-semibold text-lg">${e.degree}</p>
+              <p class="text-indigo-600">${e.institution}</p>
+            </div>
+            <p class="text-sm text-zinc-500 whitespace-nowrap">${e.start} — ${e.end}</p>
+          </div>
+          ${e.desc ? `<p class="mt-3 text-zinc-600 leading-relaxed">${e.desc}</p>` : ''}
+        </div>
+      `).join('');
+
+      const certHTML = cvData.certifications.map(c => `
+        <div class="mb-6">
+          <div class="flex justify-between items-baseline">
+            <div>
+              <p class="font-semibold text-lg">${c.name}</p>
+              <p class="text-indigo-600">${c.issuer}</p>
+            </div>
+            <p class="text-sm text-zinc-500 whitespace-nowrap">${c.issueDate}${c.expiryDate ? ` – ${c.expiryDate}` : ''}</p>
+          </div>
+          ${c.credentialId ? `<p class="mt-1 text-sm text-zinc-600">${c.credentialId}</p>` : ''}
+        </div>
+      `).join('');
+
+      const expHTML = cvData.experiences.map(e => `
+        <div class="mb-8">
+          <div class="flex justify-between items-baseline">
+            <div>
+              <p class="font-semibold text-lg">${e.position}</p>
+              <p class="text-indigo-600">${e.company}</p>
+            </div>
+            <p class="text-sm text-zinc-500 whitespace-nowrap">${e.start} — ${e.end}</p>
+          </div>
+          <p class="mt-3 text-zinc-600 leading-relaxed">${e.desc}</p>
+        </div>
+      `).join('');
+
+      preview.innerHTML = `
+        <div class="max-w-[210mm] mx-auto bg-white text-zinc-900 p-10 min-h-[297mm] font-sans print:p-8 print:shadow-none">
+          <!-- Header -->
+          <div class="flex ${isRtl ? 'flex-row-reverse' : ''} justify-between items-start border-b border-zinc-200 pb-8 mb-8">
+            <div class="${isRtl ? 'text-right' : ''}">
+              <h1 class="text-5xl font-bold tracking-tighter ${currentLang==='ar' ? 'arabic' : ''}">${cvData.name || (currentLang==='ar' ? 'اسمك' : 'Your Name')}</h1>
+              <p class="text-2xl text-indigo-600 mt-2">${cvData.title || (currentLang==='ar' ? 'منصبك' : 'Your Title')}</p>
+            </div>
+            <div>${photoHTML}</div>
+          </div>
+
+          <!-- Contact -->
+          <div class="grid grid-cols-2 gap-6 mb-10 text-sm ${isRtl ? 'text-right' : ''}">
+            <div><strong>${currentLang==='ar'?'البريد:':'Email:'}</strong> ${cvData.email}<br><strong>${currentLang==='ar'?'الهاتف:':'Phone:'}</strong> ${cvData.phone}</div>
+            <div><strong>${currentLang==='ar'?'الموقع:':'Location:'}</strong> ${cvData.location}<br>${cvData.linkedin ? `<strong>LinkedIn:</strong> <span class="text-indigo-600">${cvData.linkedin}</span>` : ''}</div>
+          </div>
+
+          <!-- Summary -->
+          ${cvData.summary ? `<div class="mb-12"><h2 class="text-xl font-semibold text-indigo-600 border-b border-zinc-200 pb-2 mb-4">${t.summary}</h2><p class="leading-relaxed text-zinc-700">${cvData.summary}</p></div>` : ''}
+
+          <!-- Skills -->
+          ${cvData.skills.length ? `<div class="mb-12"><h2 class="text-xl font-semibold text-indigo-600 border-b border-zinc-200 pb-2 mb-4">${t.skills}</h2><div class="mt-6 flex flex-wrap gap-3">${skillsHTML}</div></div>` : ''}
+
+          <!-- Languages -->
+          ${cvData.languages.length ? `<div class="mb-12"><h2 class="text-xl font-semibold text-indigo-600 border-b border-zinc-200 pb-2 mb-4">${t.languages}</h2><div class="mt-6">${langHTML}</div></div>` : ''}
+
+          <!-- Education -->
+          ${cvData.education.length ? `<div class="mb-12"><h2 class="text-xl font-semibold text-indigo-600 border-b border-zinc-200 pb-2 mb-4">${t.education}</h2><div class="mt-6">${eduHTML}</div></div>` : ''}
+
+          <!-- Certifications -->
+          ${cvData.certifications.length ? `<div class="mb-12"><h2 class="text-xl font-semibold text-indigo-600 border-b border-zinc-200 pb-2 mb-4">${t.certifications}</h2><div class="mt-6">${certHTML}</div></div>` : ''}
+
+          <!-- Experience -->
+          ${cvData.experiences.length ? `<div><h2 class="text-xl font-semibold text-indigo-600 border-b border-zinc-200 pb-2 mb-4">${t.experience}</h2><div class="mt-6">${expHTML}</div></div>` : ''}
+        </div>
+      `;
+    }
+
+    // تهيئة الصفحة
+    window.onload = () => {
+      ['name','title','email','phone','location','linkedin','summary'].forEach(f => {
+        const el = document.getElementById(`input-${f}`);
+        if (el) el.value = cvData[f] || '';
+      });
+
+      renderSkills();
+      renderLanguages();
+      renderEducation();
+      renderCertifications();
+      renderExperiences();
+      renderPreview();
+      switchLang('en'); // الافتراضي إنجليزي – غيّر إلى 'fr' أو 'ar' إذا أردت
+    };
+  </script>
+</body>
+</html>
